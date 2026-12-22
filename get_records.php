@@ -2,26 +2,13 @@
 header("Access-Control-Allow-Origin: *");
 header('Content-Type: application/json; charset=utf-8');
 
-// 优先尝试载入数据库配置（查询 fall_events 表），否则使用工作区内已有远程 DB 凭据作为回退
-$configFile = __DIR__ . DIRECTORY_SEPARATOR . 'db_config.php';
+// Sample data is available only when explicitly requested.
 $useSample = isset($_GET['sample']) && $_GET['sample'] === '1';
-
-if (!$useSample && file_exists($configFile)) {
-    require $configFile; // 应提供 $DB_CONFIG
-    $db = $DB_CONFIG;
-} else {
-    // 回退到已知的 remote DB（与 index.php 中相同）
-    $db = [
-        'host' => '140.143.251.204',
-        'port' => 3306,
-        'user' => 'root',
-        'pass' => 'xzs20070516',
-        'dbname' => 'fall_detect',
-    ];
-}
 
 if (!$useSample) {
     try {
+        require_once __DIR__ . '/db_config.php';
+        $db = fall_db_config();
         $host = $db['host'] ?? '';
         $port = $db['port'] ?? 3306;
         $user = $db['user'] ?? '';
@@ -58,8 +45,9 @@ if (!$useSample) {
         echo json_encode(['code' => 200, 'data' => $normalized], JSON_UNESCAPED_UNICODE);
         exit;
 
-    } catch (PDOException $e) {
-        echo json_encode(['code' => 500, 'error' => 'DB error: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        echo json_encode(['code' => 500, 'error' => '数据库连接失败，请检查服务器配置'], JSON_UNESCAPED_UNICODE);
         exit;
     }
 

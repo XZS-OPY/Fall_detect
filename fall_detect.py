@@ -1,5 +1,6 @@
 
 import os
+from pathlib import Path
 import cv2
 import pymysql
 import json
@@ -35,6 +36,16 @@ try:
 except Exception as e:
     print(f"MediaPipe 加载失败: {e}")
     exit(1)
+
+# ========== 本地环境配置 ==========
+# 仅加载与当前脚本同目录的 .env；已有系统环境变量优先。
+env_file = Path(__file__).resolve().with_name(".env")
+if env_file.is_file():
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        raise SystemExit("请先安装 python-dotenv：python -m pip install python-dotenv")
+    load_dotenv(dotenv_path=env_file, override=False, interpolate=False, encoding="utf-8-sig")
 
 # ========== 数据库 ==========
 DB_CONFIG = {

@@ -53,18 +53,17 @@ $username = $_SESSION['username'] ?? '';
 // ============================================
 // 4. 数据库配置
 // ============================================
-$servername = "140.143.251.204";
-$username_db = "root";
-$password_db = "xzs20070516";
-$dbname = "fall_detect";
-
-$conn = new mysqli($servername, $username_db, $password_db, $dbname);
-
-if ($conn->connect_error) {
-    echo json_encode([
-        'code' => 500,
-        'error' => '数据库连接失败: ' . $conn->connect_error
-    ], JSON_UNESCAPED_UNICODE);
+try {
+    require_once __DIR__ . '/db_config.php';
+    $db = fall_db_config();
+    $conn = new mysqli($db['host'], $db['user'], $db['pass'], $db['dbname'], $db['port']);
+    if ($conn->connect_error) {
+        throw new RuntimeException('Database connection failed.');
+    }
+    $conn->set_charset('utf8mb4');
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['code' => 500, 'error' => '数据库连接失败，请检查服务器配置'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

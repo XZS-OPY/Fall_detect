@@ -1,4 +1,5 @@
 
+import os
 import cv2
 import pymysql
 import json
@@ -37,11 +38,11 @@ except Exception as e:
 
 # ========== 数据库 ==========
 DB_CONFIG = {
-    'host': '140.143.251.204',
-    'port': 3306,
-    'user': 'root',
-    'password': 'xzs20070516',
-    'database': 'fall_detect',
+    'host': os.environ.get('FALL_DB_HOST', '127.0.0.1'),
+    'port': int(os.environ.get('FALL_DB_PORT', '3306')),
+    'user': os.environ.get('FALL_DB_USER', ''),
+    'password': os.environ.get('FALL_DB_PASSWORD', ''),
+    'database': os.environ.get('FALL_DB_NAME', 'fall_detect'),
     'charset': 'utf8mb4'
 }
 
@@ -55,10 +56,14 @@ def test_database():
         conn.close()
         return True
     except Exception as e:
-        print(f"数据库连接失败: {e}")
+        print("数据库连接失败，请检查数据库配置。")
         return False
 
-db_available = test_database()
+if not DB_CONFIG['user'] or DB_CONFIG['user'].lower() == 'root' or not DB_CONFIG['password']:
+    print("未配置专用数据库账号，检测仅在本地运行，不会上传记录。")
+    db_available = False
+else:
+    db_available = test_database()
 
 # ========== 摄像头 ==========
 print("\n[摄像头] 打开...")
@@ -113,7 +118,7 @@ def update_state(pose_data, confidence, angle, height_diff, status):
         print(f"状态更新: {status}")
 
     except Exception as e:
-        print("数据库更新失败:", e)
+        print("数据库更新失败，请检查数据库连接。")
 
 # ========== 状态变量 ==========
 fall_start_time = None

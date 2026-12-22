@@ -1,0 +1,7 @@
+# Local secrets and generated files
+.env
+.env.*
+!.env.example
+*.local.php
+__pycache__/
+*.py[cod]
